@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splitify - Reports</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ffffff;
+      --secondary: #f8f9fa;
+      --text: #1a1a1a;
+      --text-light: #6c757d;
+      --accent: #4361ee;
+      --accent-light: #4895ef;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --border: #e9ecef;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  animation: fadeIn 0.6s ease-in-out;
+}
+    [data-theme="dark"] {
+      --primary: #121212;
+      --secondary: #1e1e1e;
+      --text: #ffffff;
+      --text-light: #a0a0a0;
+      --accent: #4895ef;
+      --accent-light: #4cc9f0;
+      --border: #2d2d2d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    
+    body {
+      background-color: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 0 20px;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      position: relative;
+    }
+    
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-right: 16px;
+      cursor: pointer;
+    }
+    
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      right: 0;
+      background: var(--secondary);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    
+    .card {
+      background-color: var(--secondary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .stat-item {
+      background-color: var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      color: var(--text-light);
+      font-size: 0.8rem;
+    }
+    
+    .chart-container {
+      background-color: var(--primary);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    
+    .chart-placeholder {
+      text-align: center;
+      color: var(--text-light);
+    }
+    
+    .chart-placeholder i {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+    
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .group-item {
+      background-color: var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .group-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    
+    .group-amount {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .group-details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+    
+    .time-filter {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    
+    .filter-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background-color: var(--primary);
+      color: var(--text);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    
+    .filter-btn.active {
+      background-color: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--primary);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      z-index: 100;
+    }
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-light);
+      font-size: 0.75rem;
+    }
+    
+    .nav-item.active {
+      color: var(--accent);
+    }
+    
+    .nav-item i {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    
+    @media (min-width: 768px) {
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <button class="back-btn" onclick="window.location.href='home.html'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1 class="page-title">Reports</h1>
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+    
+    <div class="time-filter">
+      <button class="filter-btn active" data-period="all">All Time</button>
+      <button class="filter-btn" data-period="month">This Month</button>
+      <button class="filter-btn" data-period="week">This Week</button>
+      <button class="filter-btn" data-period="today">Today</button>
+    </div>
+    
+    <div class="card">
+      <h3 class="section-title">Overview</h3>
+      
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="totalSpent">₹0</div>
+          <div class="stat-label">Total Spent</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="avgExpense">₹0</div>
+          <div class="stat-label">Avg per Expense</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalGroups">0</div>
+          <div class="stat-label">Active Groups</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="settledCount">0</div>
+          <div class="stat-label">Settled Up</div>
+        </div>
+      </div>
+      
+      <div class="chart-container">
+        <div class="chart-placeholder">
+          <i class="fas fa-chart-pie"></i>
+          <p>Spending by Category</p>
+          <small>Visual charts coming soon</small>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 class="section-title">Recent Activity</h3>
+      <div class="group-list" id="recentActivity">
+        <!-- Recent activity will be loaded here -->
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 class="section-title">Top Groups</h3>
+      <div class="group-list" id="topGroups">
+        <!-- Top groups will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="home.html" class="nav-item">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="report.html" class="nav-item active">
+      <i class="fas fa-chart-pie"></i>
+      <span>Reports</span>
+    </a>
+    <a href="setting.html" class="nav-item">
+      <i class="fas fa-cog"></i>
+      <span>Settings</span>
+    </a>
+  </div>
+
+  <script>
+    // Apply theme immediately when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentTheme = localStorage.getItem('splitify-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateThemeIcon(currentTheme);
+      
+      // Load reports data
+      loadReportsData();
+      setupFilterButtons();
+    });
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('splitify-theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+    
+    function updateThemeIcon(theme) {
+      themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    
+    function setupFilterButtons() {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      filterButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+          // Remove active class from all buttons
+          filterButtons.forEach(b => b.classList.remove('active'));
+          // Add active class to clicked button
+          this.classList.add('active');
+          // Reload data with new filter
+          loadReportsData(this.getAttribute('data-period'));
+        });
+      });
+    }
+    
+    function loadReportsData(period = 'all') {
+      const savedGroups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+      const groupExpenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+      
+      let totalSpent = 0;
+      let totalExpenses = 0;
+      let settledGroups = 0;
+      
+      // Calculate statistics
+      savedGroups.forEach(group => {
+        const expenses = groupExpenses[group.id] || [];
+        const groupTotal = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+        totalSpent += groupTotal;
+        totalExpenses += expenses.length;
+        
+        // Check if group is settled (simplified logic)
+        if (expenses.length > 0) {
+          const sharePerPerson = groupTotal / group.members.length;
+          const balances = {};
+          group.members.forEach(member => {
+            balances[member] = -sharePerPerson; // Start with everyone owing their share
+          });
+          
+          expenses.forEach(expense => {
+            balances[expense.payer] += expense.amount;
+          });
+          
+          // If all balances are close to zero, consider it settled
+          const isSettled = Object.values(balances).every(balance => Math.abs(balance) < 0.01);
+          if (isSettled) settledGroups++;
+        }
+      });
+      
+      const avgExpense = totalExpenses > 0 ? totalSpent / totalExpenses : 0;
+      
+      // Update overview stats
+      document.getElementById('totalSpent').textContent = `₹${totalSpent.toFixed(0)}`;
+      document.getElementById('avgExpense').textContent = `₹${avgExpense.toFixed(0)}`;
+      document.getElementById('totalGroups').textContent = savedGroups.length;
+      document.getElementById('settledCount').textContent = settledGroups;
+      
+      // Load recent activity
+      loadRecentActivity(savedGroups, groupExpenses);
+      
+      // Load top groups
+      loadTopGroups(savedGroups, groupExpenses);
+    }
+    
+    function loadRecentActivity(groups, groupExpenses) {
+      const recentActivity = document.getElementById('recentActivity');
+      recentActivity.innerHTML = '';
+      
+      if (groups.length === 0) {
+        recentActivity.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>No activity yet</p>
+            <small>Create groups and add expenses to see activity</small>
+          </div>
+        `;
+        return;
+      }
+      
+      // Get all expenses across all groups and sort by date
+      const allExpenses = [];
+      groups.forEach(group => {
+        const expenses = groupExpenses[group.id] || [];
+        expenses.forEach(expense => {
+          allExpenses.push({
+            ...expense,
+            groupName: group.name
+          });
+        });
+      });
+      
+      // Sort by date (newest first) and take top 5
+      allExpenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const recentExpenses = allExpenses.slice(0, 5);
+      
+      if (recentExpenses.length === 0) {
+        recentActivity.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>No expenses yet</p>
+            <small>Add expenses to see recent activity</small>
+          </div>
+        `;
+        return;
+      }
+      
+      recentExpenses.forEach(expense => {
+        const activityItem = document.createElement('div');
+        activityItem.className = 'group-item';
+        activityItem.innerHTML = `
+          <div class="group-header">
+            <div class="group-name">${expense.groupName}</div>
+            <div class="group-amount">₹${expense.amount.toFixed(2)}</div>
+          </div>
+          <div class="group-details">
+            <span>${expense.description}</span>
+            <span>${expense.payer} • ${new Date(expense.date).toLocaleDateString()}</span>
+          </div>
+        `;
+        recentActivity.appendChild(activityItem);
+      });
+    }
+    
+    function loadTopGroups(groups, groupExpenses) {
+      const topGroups = document.getElementById('topGroups');
+      topGroups.innerHTML = '';
+      
+      if (groups.length === 0) {
+        topGroups.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <p>No groups yet</p>
+            <small>Create groups to see analytics</small>
+          </div>
+        `;
+        return;
+      }
+      
+      // Calculate total for each group and sort by amount
+      const groupsWithTotals = groups.map(group => {
+        const expenses = groupExpenses[group.id] || [];
+        const total = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+        return {
+          ...group,
+          total,
+          expenseCount: expenses.length
+        };
+      }).sort((a, b) => b.total - a.total).slice(0, 5);
+      
+      groupsWithTotals.forEach(group => {
+        const groupItem = document.createElement('div');
+        groupItem.className = 'group-item';
+        groupItem.innerHTML = `
+          <div class="group-header">
+            <div class="group-name">${group.name}</div>
+            <div class="group-amount">₹${group.total.toFixed(2)}</div>
+          </div>
+          <div class="group-details">
+            <span>${group.members.length} members</span>
+            <span>${group.expenseCount} expenses</span>
+          </div>
+        `;
+        topGroups.appendChild(groupItem);
+      });
+    }
+    // Smooth navigation with fade out
+function navigateTo(url) {
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.3s ease';
+  
+  setTimeout(() => {
+    window.location.href = url;
+  }, 300);
+}
+
+// Handle internal links with smooth transition
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && !href.startsWith('http') && !href.startsWith('#') && 
+        !href.startsWith('mailto:') && !href.startsWith('tel:')) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        navigateTo(href);
+      });
+    }
+  });
+});
+  </script>
+</body>
+</html>

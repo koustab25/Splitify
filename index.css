@@ -1,0 +1,32 @@
+:root {
+    --primary-color: #020202;
+    --secondary-color: #232222;
+    --text-color: #ffffff;
+    --sucess-color: #219e4d;
+    --warning-color: #f44336;
+    --info-color: #2196f3;
+    --accent-color: #cfcece;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color:var(--primary-color);
+    color: var(--text-color);
+  }
+  .logoDiv{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .logo{
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--text-color)
+    
+  }
+   @media (max-width: 480px) {
+    .logo {
+      font-size: 2rem;
+    }
+  }

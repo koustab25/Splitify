@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splitify - Create Group</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ffffff;
+      --secondary: #f8f9fa;
+      --text: #1a1a1a;
+      --text-light: #6c757d;
+      --accent: #4361ee;
+      --accent-light: #4895ef;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --border: #e9ecef;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  animation: fadeIn 0.6s ease-in-out;
+}
+    [data-theme="dark"] {
+      --primary: #121212;
+      --secondary: #1e1e1e;
+      --text: #ffffff;
+      --text-light: #a0a0a0;
+      --accent: #4895ef;
+      --accent-light: #4cc9f0;
+      --border: #2d2d2d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    
+    body {
+      background-color: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 20px;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 0 20px;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      position: relative;
+    }
+    
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-right: 16px;
+      cursor: pointer;
+    }
+    
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      right: 0;
+      background: var(--secondary);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    
+    .card {
+      background-color: var(--secondary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+    }
+    
+    .input-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    
+    .input-field {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      background-color: var(--primary);
+      color: var(--text);
+    }
+    
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .members-input {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .add-btn {
+      background-color: var(--accent);
+      border: none;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-width: 60px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 500;
+    }
+    
+    .add-btn:active {
+      background-color: var(--accent-light);
+    }
+    
+    .members-list {
+      list-style-type: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    
+    .member-tag {
+      padding: 10px 16px;
+      background-color: var(--accent);
+      color: white;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    
+    .remove-member {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: 0;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--text-light);
+    }
+    
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+    
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+    }
+    
+    .btn:active {
+      transform: scale(0.98);
+    }
+    
+    .one-time-btn {
+      background-color: var(--accent);
+      color: white;
+    }
+    
+    .save-btn {
+      background-color: var(--secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .info-box {
+      background-color: var(--secondary);
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      text-align: center;
+      margin-top: 16px;
+      border: 1px solid var(--border);
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      font-weight: 500;
+      max-width: 80%;
+      text-align: center;
+    }
+    
+    .toast.show {
+      opacity: 1;
+    }
+    
+    .toast.error {
+      background-color: var(--warning);
+    }
+    
+    @media (min-width: 768px) {
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <button class="back-btn" onclick="window.location.href='home.html'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1 class="page-title">Create Group</h1>
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+    
+    <div class="card">
+      <div class="input-group">
+        <label class="input-label">Group Name</label>
+        <input type="text" class="input-field" id="groupNameInput" placeholder="e.g., Roommates, Trip to Goa">
+      </div>
+      
+      <div class="input-group">
+        <label class="input-label">Add Members</label>
+        <div class="members-input">
+          <input type="text" class="input-field" id="memberName" placeholder="e.g., John, Sarah">
+          <button class="add-btn" id="addMemberBtn">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div id="membersContainer">
+        <ul id="membersList" class="members-list">
+          <!-- Members will be added here dynamically -->
+        </ul>
+        <div id="emptyState" class="empty-state">
+          <i class="fas fa-user-plus"></i>
+          <p>No members added yet</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="action-buttons">
+      <button class="btn one-time-btn" id="oneTimeBtn">
+        <i class="fa-solid fa-bolt"></i> One Time Use
+      </button>
+      <button class="btn save-btn" id="saveGroupBtn">
+        <i class="fa-solid fa-floppy-disk"></i> Save Group
+      </button>
+    </div>
+    
+    <div class="info-box">
+      <p><strong>Save Group</strong> allows you to reuse this group. <strong>One Time Use</strong> creates a temporary group.</p>
+    </div>
+  </div>
+  
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Apply theme immediately when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentTheme = localStorage.getItem('splitify-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateThemeIcon(currentTheme);
+      
+      // Focus on group name input
+      groupNameInput.focus();
+    });
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('splitify-theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+    
+    function updateThemeIcon(theme) {
+      themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    
+    // DOM Elements
+    const groupNameInput = document.getElementById('groupNameInput');
+    const memberNameInput = document.getElementById('memberName');
+    const addMemberBtn = document.getElementById('addMemberBtn');
+    const membersList = document.getElementById('membersList');
+    const emptyState = document.getElementById('emptyState');
+    const oneTimeBtn = document.getElementById('oneTimeBtn');
+    const saveGroupBtn = document.getElementById('saveGroupBtn');
+    const toast = document.getElementById('toast');
+    
+    // State
+    let members = [];
+    let groupName = '';
+    
+    // Add member functionality
+    addMemberBtn.addEventListener('click', addMember);
+    memberNameInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        addMember();
+      }
+    });
+    
+    function addMember() {
+      const memberName = memberNameInput.value.trim();
+      
+      if (memberName === '') {
+        showToast('Please enter a member name', 'error');
+        return;
+      }
+      
+      // Handle multiple names separated by commas
+      const names = memberName.split(',').map(name => name.trim()).filter(name => name !== '');
+      
+      if (names.length === 0) {
+        showToast('Please enter valid member names', 'error');
+        return;
+      }
+      
+      let addedCount = 0;
+      names.forEach(name => {
+        if (!members.includes(name) && name !== '') {
+          members.push(name);
+          addedCount++;
+        }
+      });
+      
+      if (addedCount > 0) {
+        updateMembersList();
+        memberNameInput.value = '';
+        memberNameInput.focus();
+        showToast(`Added ${addedCount} member${addedCount > 1 ? 's' : ''}`);
+      } else {
+        showToast('All members already exist', 'error');
+      }
+    }
+    
+    function removeMember(memberName) {
+      members = members.filter(member => member !== memberName);
+      updateMembersList();
+      showToast(`Removed ${memberName}`);
+    }
+    
+    function updateMembersList() {
+      membersList.innerHTML = '';
+      
+      if (members.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      members.forEach(member => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div class="member-tag">
+            <span>${member}</span>
+            <button class="remove-member" data-member="${member}">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </div>
+        `;
+        membersList.appendChild(li);
+      });
+      
+      // Add event listeners to remove buttons
+      document.querySelectorAll('.remove-member').forEach(button => {
+        button.addEventListener('click', function() {
+          const memberToRemove = this.getAttribute('data-member');
+          removeMember(memberToRemove);
+        });
+      });
+    }
+    
+    // Save group functionality
+    saveGroupBtn.addEventListener('click', function() {
+      groupName = groupNameInput.value.trim();
+      if (!validateGroup()) return;
+      
+      const savedGroups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+      const groupId = Date.now().toString();
+      
+      const newGroup = {
+        id: groupId,
+        name: groupName,
+        members: members,
+        createdAt: new Date().toISOString()
+      };
+      
+      savedGroups.push(newGroup);
+      localStorage.setItem('splitifyGroups', JSON.stringify(savedGroups));
+      
+      showToast('Group saved!');
+      
+      // Redirect to calculate page after a short delay
+      setTimeout(() => {
+        window.location.href = `calculate.html?id=${groupId}`;
+      }, 1000);
+    });
+    
+    // One-time use functionality
+    oneTimeBtn.addEventListener('click', function() {
+      groupName = groupNameInput.value.trim();
+      if (!validateGroup()) return;
+      
+      const temporaryGroup = {
+        id: 'temp_' + Date.now().toString(),
+        name: groupName,
+        members: members,
+        isTemporary: true,
+        createdAt: new Date().toISOString()
+      };
+      
+      localStorage.setItem('splitifyTemporaryGroup', JSON.stringify(temporaryGroup));
+      showToast('Group created for one-time use');
+      
+      // Redirect to calculate page
+      setTimeout(() => {
+        window.location.href = 'calculate.html';
+      }, 1000);
+    });
+    
+    function validateGroup() {
+      if (!groupName) {
+        showToast('Please enter a group name', 'error');
+        groupNameInput.focus();
+        return false;
+      }
+      
+      if (members.length === 0) {
+        showToast('Please add at least one member', 'error');
+        memberNameInput.focus();
+        return false;
+      }
+      
+      if (members.length < 2) {
+        showToast('Please add at least 2 members', 'error');
+        memberNameInput.focus();
+        return false;
+      }
+      
+      return true;
+    }
+    
+    function showToast(message, type = 'success') {
+      toast.textContent = message;
+      toast.className = 'toast';
+      
+      if (type === 'error') {
+        toast.classList.add('error');
+      }
+      
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+    // Smooth navigation with fade out
+function navigateTo(url) {
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.3s ease';
+  
+  setTimeout(() => {
+    window.location.href = url;
+  }, 300);
+}
+
+// Handle internal links with smooth transition
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && !href.startsWith('http') && !href.startsWith('#') && 
+        !href.startsWith('mailto:') && !href.startsWith('tel:')) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        navigateTo(href);
+      });
+    }
+  });
+});
+  </script>
+</body>
+</html>

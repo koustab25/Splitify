@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splitify - Settings</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ffffff;
+      --secondary: #f8f9fa;
+      --text: #1a1a1a;
+      --text-light: #6c757d;
+      --accent: #4361ee;
+      --accent-light: #4895ef;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --border: #e9ecef;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  animation: fadeIn 0.6s ease-in-out;
+}
+    [data-theme="dark"] {
+      --primary: #121212;
+      --secondary: #1e1e1e;
+      --text: #ffffff;
+      --text-light: #a0a0a0;
+      --accent: #4895ef;
+      --accent-light: #4cc9f0;
+      --border: #2d2d2d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    
+    body {
+      background-color: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 0 20px;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      position: relative;
+    }
+    
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-right: 16px;
+      cursor: pointer;
+    }
+    
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      right: 0;
+      background: var(--secondary);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    
+    .card {
+      background-color: var(--secondary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+    
+    .setting-info {
+      flex: 1;
+    }
+    
+    .setting-name {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    
+    .setting-description {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+    
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 26px;
+    }
+    
+    .toggle-checkbox {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 34px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    .toggle-checkbox:checked + .toggle-slider {
+      background-color: var(--accent);
+    }
+    
+    .toggle-checkbox:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+    
+    .button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    
+    .button:active {
+      transform: scale(0.98);
+    }
+    
+    .primary-button {
+      background-color: var(--accent);
+      color: white;
+    }
+    
+    .secondary-button {
+      background-color: var(--secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .danger-button {
+      background-color: var(--warning);
+      color: white;
+    }
+    
+    .app-info {
+      text-align: center;
+      padding: 20px 0;
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--primary);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      z-index: 100;
+    }
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-light);
+      font-size: 0.75rem;
+    }
+    
+    .nav-item.active {
+      color: var(--accent);
+    }
+    
+    .nav-item i {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    
+    @media (min-width: 768px) {
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <button class="back-btn" onclick="window.location.href='home.html'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1 class="page-title">Settings</h1>
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+    
+     <div class="card">
+      <h3 class="section-title">Appearance</h3>
+      
+      <div class="setting-item">
+        <div class="setting-info">
+          <div class="setting-name">Dark Mode</div>
+          <div class="setting-description">Switch between light and dark themes</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" class="toggle-checkbox" id="darkModeToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div> 
+      
+    <div style="display: none;" class="setting-item">
+        <div class="setting-info">
+          <div class="setting-name">Currency</div>
+          <div class="setting-description">Set your preferred currency</div>
+        </div>
+        <select id="currencySelect" style="padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--primary); color: var(--text);">
+          <option value="₹">Indian Rupee (₹)</option>
+          <option value="$">US Dollar ($)</option>
+          <option value="€">Euro (€)</option>
+          <option value="£">British Pound (£)</option>
+        </select>
+      </div>
+    </div> 
+    
+ <div style="display: none;" class="card">
+      <h3 class="section-title">Notifications</h3>
+      
+      <div style="display: none;" class="setting-item">
+        <div class="setting-info">
+          <div class="setting-name">Expense Reminders</div>
+          <div class="setting-description">Get reminders for unsettled expenses</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" class="toggle-checkbox" id="remindersToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div style="display: none;" class="setting-item">
+        <div class="setting-info">
+          <div class="setting-name">Weekly Reports</div>
+          <div class="setting-description">Receive weekly spending summaries</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" class="toggle-checkbox" id="reportsToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div> 
+    
+    <div class="card">
+      <h3 class="section-title">Data Management</h3>
+      
+      <button class="button secondary-button" id="exportDataBtn">
+        <i class="fas fa-download"></i> Export All Data
+      </button>
+      
+      <button class="button secondary-button" id="importDataBtn">
+        <i class="fas fa-upload"></i> Import Data
+      </button>
+      
+      <button class="button danger-button" id="clearDataBtn">
+        <i class="fas fa-trash"></i> Clear All Data
+      </button>
+    </div>
+    
+    <div class="card">
+      <h3 class="section-title">Support</h3>
+      
+      <button class="button secondary-button" onclick="window.location.href='mailto:koustabchakraborty47@gmail.com'">
+        <i class="fas fa-envelope"></i> Contact Support
+      </button>
+      
+      <button class="button secondary-button" onclick="window.location.href='help.html'">
+        <i class="fas fa-question-circle"></i> Help & FAQ
+      </button>
+      
+      <button class="button secondary-button" onclick="window.location.href='terms.html'">
+        <i class="fas fa-shield-alt"></i> Privacy Policy
+      </button>
+    </div>
+    
+    <div style="display: none;" class="app-info">
+      <p>Splitify v1.0.0</p>
+      <p>Made with ❤️ for easy expense splitting</p>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="home.html" class="nav-item">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="report.html" class="nav-item">
+      <i class="fas fa-chart-pie"></i>
+      <span>Reports</span>
+    </a>
+    <a href="setting.html" class="nav-item active">
+      <i class="fas fa-cog"></i>
+      <span>Settings</span>
+    </a>
+  </div>
+
+  <script>
+    // Apply theme immediately when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentTheme = localStorage.getItem('splitify-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateThemeIcon(currentTheme);
+      initializeSettings();
+    });
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('splitify-theme', newTheme);
+      updateThemeIcon(newTheme);
+      updateDarkModeToggle();
+    });
+    
+    function updateThemeIcon(theme) {
+      themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    
+    function initializeSettings() {
+      // Initialize dark mode toggle
+      updateDarkModeToggle();
+      
+      // Initialize currency selection
+      const savedCurrency = localStorage.getItem('splitify-currency') || '₹';
+      document.getElementById('currencySelect').value = savedCurrency;
+      
+      // Initialize notification toggles
+      const remindersEnabled = localStorage.getItem('splitify-reminders') !== 'false';
+      const reportsEnabled = localStorage.getItem('splitify-reports') === 'true';
+      
+      document.getElementById('remindersToggle').checked = remindersEnabled;
+      document.getElementById('reportsToggle').checked = reportsEnabled;
+      
+      // Set up event listeners
+      setupEventListeners();
+    }
+    
+    function updateDarkModeToggle() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      document.getElementById('darkModeToggle').checked = currentTheme === 'dark';
+    }
+    
+    function setupEventListeners() {
+      // Dark mode toggle
+      document.getElementById('darkModeToggle').addEventListener('change', function() {
+        const newTheme = this.checked ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('splitify-theme', newTheme);
+        updateThemeIcon(newTheme);
+      });
+      
+      // Currency selection
+      document.getElementById('currencySelect').addEventListener('change', function() {
+        localStorage.setItem('splitify-currency', this.value);
+      });
+      
+      // Notification toggles
+      document.getElementById('remindersToggle').addEventListener('change', function() {
+        localStorage.setItem('splitify-reminders', this.checked);
+      });
+      
+      document.getElementById('reportsToggle').addEventListener('change', function() {
+        localStorage.setItem('splitify-reports', this.checked);
+      });
+      
+      // Export data
+      document.getElementById('exportDataBtn').addEventListener('click', exportAllData);
+      
+      // Import data
+      document.getElementById('importDataBtn').addEventListener('click', importData);
+      
+      // Clear data
+      document.getElementById('clearDataBtn').addEventListener('click', clearAllData);
+    }
+    
+    function exportAllData() {
+      const groups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+      const expenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+      
+      const exportData = {
+        version: '1.0',
+        exportDate: new Date().toISOString(),
+        groups: groups,
+        expenses: expenses
+      };
+      
+      const dataStr = JSON.stringify(exportData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(dataBlob);
+      link.download = `splitify_backup_${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      
+      alert('All data exported successfully!');
+    }
+    
+    function importData() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      
+      input.onchange = e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(event) {
+          try {
+            const importData = JSON.parse(event.target.result);
+            
+            if (confirm('This will replace all your current data. Continue?')) {
+              if (importData.groups) {
+                localStorage.setItem('splitifyGroups', JSON.stringify(importData.groups));
+              }
+              if (importData.expenses) {
+                localStorage.setItem('splitifyExpenses', JSON.stringify(importData.expenses));
+              }
+              alert('Data imported successfully!');
+              window.location.reload();
+            }
+          } catch (error) {
+            alert('Error importing data: Invalid file format');
+          }
+        };
+        
+        reader.readAsText(file);
+      };
+      
+      input.click();
+    }
+    
+    function clearAllData() {
+      if (confirm('This will permanently delete all your groups and expenses. This action cannot be undone. Continue?')) {
+        localStorage.removeItem('splitifyGroups');
+        localStorage.removeItem('splitifyExpenses');
+        localStorage.removeItem('splitifyTemporaryGroup');
+        alert('All data cleared successfully!');
+        window.location.href = 'home.html';
+      }
+    }
+    // Smooth navigation with fade out
+function navigateTo(url) {
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.3s ease';
+  
+  setTimeout(() => {
+    window.location.href = url;
+  }, 300);
+}
+
+// Handle internal links with smooth transition
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && !href.startsWith('http') && !href.startsWith('#') && 
+        !href.startsWith('mailto:') && !href.startsWith('tel:')) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        navigateTo(href);
+      });
+    }
+  });
+});
+  </script>
+</body>
+</html>

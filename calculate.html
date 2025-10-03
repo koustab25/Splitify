@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splitify - Calculate Expenses</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ffffff;
+      --secondary: #f8f9fa;
+      --text: #1a1a1a;
+      --text-light: #6c757d;
+      --accent: #4361ee;
+      --accent-light: #4895ef;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --border: #e9ecef;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  animation: fadeIn 0.6s ease-in-out;
+}
+    [data-theme="dark"] {
+      --primary: #121212;
+      --secondary: #1e1e1e;
+      --text: #ffffff;
+      --text-light: #a0a0a0;
+      --accent: #4895ef;
+      --accent-light: #4cc9f0;
+      --border: #2d2d2d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    
+    body {
+      background-color: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 20px;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 0 20px;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      position: relative;
+    }
+    
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-right: 16px;
+      cursor: pointer;
+    }
+    
+    .page-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      right: 0;
+      background: var(--secondary);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .group-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .members-count {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .card {
+      background-color: var(--secondary);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    
+    .expense-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .input-row {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .input-field {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      background-color: var(--primary);
+      color: var(--text);
+    }
+    
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .select-field {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      background-color: var(--primary);
+      color: var(--text);
+    }
+    
+    .add-btn {
+      background-color: var(--accent);
+      border: none;
+      color: white;
+      padding: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .add-btn:active {
+      background-color: var(--accent-light);
+    }
+    
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+    }
+    
+    .expense-item {
+      background-color: var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border);
+    }
+    
+    .expense-info {
+      flex: 1;
+    }
+    
+    .expense-description {
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    
+    .expense-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+    
+    .expense-amount {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .delete-expense {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+    }
+    
+    .delete-expense:active {
+      background: rgba(247, 37, 133, 0.1);
+      color: var(--warning);
+    }
+    
+    .total-expenses {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px;
+      background-color: var(--accent);
+      color: white;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    
+    .member-summary {
+      margin-bottom: 20px;
+    }
+    
+    .member-card {
+      background-color: var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    
+    .member-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .member-name {
+      font-weight: 500;
+    }
+    
+    .member-balance {
+      font-weight: 600;
+    }
+    
+    .positive {
+      color: var(--success);
+    }
+    
+    .negative {
+      color: var(--warning);
+    }
+    
+    .member-details {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+    
+    .settlement-section {
+      margin-top: 20px;
+    }
+    
+    .settlement-item {
+      background-color: var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    
+    .settlement-text {
+      margin-bottom: 8px;
+    }
+    
+    .settlement-amount {
+      font-weight: 600;
+      color: var(--accent);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+    
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+    
+    .btn:active {
+      transform: scale(0.98);
+    }
+    
+    .secondary-btn {
+      background-color: var(--secondary);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .primary-btn {
+      background-color: var(--accent);
+      color: white;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      font-weight: 500;
+      max-width: 80%;
+      text-align: center;
+    }
+    
+    .toast.show {
+      opacity: 1;
+    }
+    
+    @media (min-width: 768px) {
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <button class="back-btn" onclick="window.location.href='home.html'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1 class="page-title">Expenses</h1>
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+    
+    <div class="group-header">
+      <div>
+        <div class="group-name" id="groupTitle">Group Name</div>
+        <div class="members-count" id="membersCount">0 members</div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 class="section-title">Add Expense</h3>
+      
+      <div class="expense-form">
+        <div class="input-row">
+          <input type="text" class="input-field" id="expenseDescription" placeholder="Description (optional)">
+        </div>
+        
+        <div style="display: flex; flex-direction: column;"  class="input-row">
+          <input type="number" class="input-field" id="expenseAmount" placeholder="Amount (₹)" min="0" step="0.01">
+          <select class="select-field" id="expensePayer">
+            <!-- Options will be populated dynamically -->
+          </select>
+        </div>
+        
+        <button class="add-btn" id="addExpenseBtn">
+          <i class="fa-solid fa-plus"></i> Add Expense
+        </button>
+      </div>
+      
+      <div class="expense-list" id="expenseList">
+        <!-- Expenses will be added here dynamically -->
+      </div>
+      
+      <div class="total-expenses" id="totalExpenses">
+        <span>Total</span>
+        <span>₹0.00</span>
+      </div>
+      
+      <div class="action-buttons">
+        <button class="btn secondary-btn" id="clearAllBtn">
+          <i class="fa-solid fa-trash"></i> Clear All
+        </button>
+        <button class="btn primary-btn" id="exportBtn">
+          <i class="fa-solid fa-download"></i> Export
+        </button>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3 class="section-title">Balance Summary</h3>
+      <div id="memberSummaries">
+        <!-- Member summaries will be added here dynamically -->
+      </div>
+      
+      <div class="settlement-section" id="settlementSection">
+        <!-- Settlement instructions will be added here dynamically -->
+      </div>
+    </div>
+  </div>
+  
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Apply theme immediately when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentTheme = localStorage.getItem('splitify-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateThemeIcon(currentTheme);
+      
+      // Initialize the page
+      initializePage();
+    });
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('splitify-theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+    
+    function updateThemeIcon(theme) {
+      themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+
+    // Application State
+    const state = {
+      currentGroup: null,
+      expenses: []
+    };
+    
+    // DOM Elements
+    const groupTitle = document.getElementById('groupTitle');
+    const membersCount = document.getElementById('membersCount');
+    const expenseDescription = document.getElementById('expenseDescription');
+    const expenseAmount = document.getElementById('expenseAmount');
+    const expensePayer = document.getElementById('expensePayer');
+    const addExpenseBtn = document.getElementById('addExpenseBtn');
+    const expenseList = document.getElementById('expenseList');
+    const memberSummaries = document.getElementById('memberSummaries');
+    const settlementSection = document.getElementById('settlementSection');
+    const toast = document.getElementById('toast');
+    const totalExpenses = document.getElementById('totalExpenses');
+    const exportBtn = document.getElementById('exportBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    
+    function initializePage() {
+      // Get group data from URL parameters or localStorage
+      const urlParams = new URLSearchParams(window.location.search);
+      const groupId = urlParams.get('id');
+      
+      // Try to load from localStorage
+      loadGroupData(groupId);
+      
+      // Set up event listeners
+      addExpenseBtn.addEventListener('click', addExpense);
+      expenseAmount.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addExpense();
+      });
+      
+      // Export button
+      exportBtn.addEventListener('click', exportExpenses);
+      
+      // Clear all expenses
+      clearAllBtn.addEventListener('click', clearAllExpenses);
+    }
+    
+    function loadGroupData(groupId) {
+      // Try to get from temporary group first
+      const temporaryGroup = JSON.parse(localStorage.getItem('splitifyTemporaryGroup'));
+      
+      if (temporaryGroup && !groupId) {
+        state.currentGroup = {
+          id: 'temp',
+          name: temporaryGroup.name,
+          members: temporaryGroup.members,
+          isTemporary: true
+        };
+        // Clear temporary group after loading
+        localStorage.removeItem('splitifyTemporaryGroup');
+      } else if (groupId) {
+        // Try to get from saved groups
+        const savedGroups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+        state.currentGroup = savedGroups.find(group => group.id === groupId);
+      }
+      
+      if (!state.currentGroup) {
+        // Redirect to home if no group found
+        window.location.href = 'home.html';
+        return;
+      }
+      
+      // Update UI with group data
+      groupTitle.textContent = state.currentGroup.name;
+      membersCount.textContent = `${state.currentGroup.members.length} members`;
+      
+      // Populate payer dropdown
+      populatePayerDropdown();
+      
+      // Load any existing expenses for this group
+      loadExpenses();
+      
+      // Calculate initial summary
+      calculateSummary();
+    }
+    
+    function populatePayerDropdown() {
+      expensePayer.innerHTML = '';
+      state.currentGroup.members.forEach(member => {
+        const option = document.createElement('option');
+        option.value = member;
+        option.textContent = member;
+        expensePayer.appendChild(option);
+      });
+    }
+    
+    function addExpense() {
+      const description = expenseDescription.value.trim();
+      const amount = parseFloat(expenseAmount.value);
+      const payer = expensePayer.value;
+      
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Please enter a valid amount', 'error');
+        return;
+      }
+      
+      if (!payer) {
+        showToast('Please select who paid', 'error');
+        return;
+      }
+      
+      const expense = {
+        id: Date.now().toString(),
+        description: description || `Expense ${state.expenses.length + 1}`,
+        amount,
+        payer,
+        date: new Date().toISOString()
+      };
+      
+      state.expenses.push(expense);
+      renderExpenses();
+      calculateSummary();
+      
+      // Reset form
+      expenseDescription.value = '';
+      expenseAmount.value = '';
+      expenseDescription.focus();
+      
+      // Save expenses to localStorage
+      saveExpenses();
+      
+      showToast('Expense added');
+    }
+    
+    function renderExpenses() {
+      expenseList.innerHTML = '';
+      
+      if (state.expenses.length === 0) {
+        expenseList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>No expenses added yet</p>
+          </div>
+        `;
+        return;
+      }
+      
+      state.expenses.forEach(expense => {
+        const expenseItem = document.createElement('div');
+        expenseItem.className = 'expense-item';
+        expenseItem.innerHTML = `
+          <div class="expense-info">
+            <div class="expense-description">${expense.description}</div>
+            <div class="expense-meta">
+              <span>${expense.payer}</span>
+              <span>${new Date(expense.date).toLocaleDateString()}</span>
+            </div>
+          </div>
+          <div class="expense-amount">₹${expense.amount.toFixed(2)}</div>
+          <button class="delete-expense" data-id="${expense.id}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        `;
+        
+        expenseList.appendChild(expenseItem);
+        
+        // Add event listener to delete button
+        expenseItem.querySelector('.delete-expense').addEventListener('click', function() {
+          const expenseId = this.getAttribute('data-id');
+          deleteExpense(expenseId);
+        });
+      });
+    }
+    
+    function deleteExpense(expenseId) {
+      state.expenses = state.expenses.filter(expense => expense.id !== expenseId);
+      
+      // Re-render expenses
+      renderExpenses();
+      
+      // Recalculate summary
+      calculateSummary();
+      
+      // Save expenses to localStorage
+      saveExpenses();
+      
+      showToast('Expense removed');
+    }
+    
+    function calculateSummary() {
+      if (!state.currentGroup) return;
+      
+      const members = state.currentGroup.members;
+      const expenses = state.expenses;
+      
+      // Calculate total spent by each member
+      const memberSpending = {};
+      members.forEach(member => {
+        memberSpending[member] = 0;
+      });
+      
+      expenses.forEach(expense => {
+        if (memberSpending.hasOwnProperty(expense.payer)) {
+          memberSpending[expense.payer] += expense.amount;
+        }
+      });
+      
+      // Calculate total expenses
+      const totalExpensesAmount = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+      
+      // Calculate share per person
+      const sharePerPerson = totalExpensesAmount / members.length;
+      
+      // Calculate balances (positive = owed money, negative = owes money)
+      const balances = {};
+      members.forEach(member => {
+        balances[member] = memberSpending[member] - sharePerPerson;
+      });
+      
+      // Generate settlements
+      const settlements = calculateSettlements(balances);
+      
+      // Render the summary
+      renderTotalExpenses(totalExpensesAmount);
+      renderMemberSummaries(memberSpending, sharePerPerson, balances);
+      renderSettlements(settlements);
+    }
+    
+    function renderTotalExpenses(totalExpensesAmount) {
+      totalExpenses.innerHTML = `
+        <span>Total</span>
+        <span>₹${totalExpensesAmount.toFixed(2)}</span>
+      `;
+    }
+    
+    function renderMemberSummaries(memberSpending, sharePerPerson, balances) {
+      memberSummaries.innerHTML = '';
+      
+      if (state.expenses.length === 0) {
+        memberSummaries.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>No expenses added yet</p>
+          </div>
+        `;
+        return;
+      }
+      
+      Object.keys(memberSpending).forEach(member => {
+        const spent = memberSpending[member];
+        const balance = balances[member];
+        
+        const memberCard = document.createElement('div');
+        memberCard.className = 'member-card';
+        
+        memberCard.innerHTML = `
+          <div class="member-header">
+            <div class="member-name">${member}</div>
+            <div class="member-balance ${balance >= 0 ? 'positive' : 'negative'}">
+              ${balance >= 0 ? '+' : ''}₹${Math.abs(balance).toFixed(2)}
+            </div>
+          </div>
+          <div class="member-details">
+            Spent: ₹${spent.toFixed(2)} | Share: ₹${sharePerPerson.toFixed(2)}
+          </div>
+        `;
+        
+        memberSummaries.appendChild(memberCard);
+      });
+    }
+    
+    function calculateSettlements(balances) {
+      const settlements = [];
+      const creditors = [];
+      const debtors = [];
+      
+      // Separate creditors (positive balance) and debtors (negative balance)
+      Object.keys(balances).forEach(person => {
+        if (balances[person] > 0.01) { // Using 0.01 to avoid floating point issues
+          creditors.push({ person, amount: balances[person] });
+        } else if (balances[person] < -0.01) {
+          debtors.push({ person, amount: -balances[person] });
+        }
+      });
+      
+      // Calculate settlements
+      let i = 0, j = 0;
+      while (i < creditors.length && j < debtors.length) {
+        const creditor = creditors[i];
+        const debtor = debtors[j];
+        
+        const settleAmount = Math.min(creditor.amount, debtor.amount);
+        
+        settlements.push({
+          from: debtor.person,
+          to: creditor.person,
+          amount: settleAmount
+        });
+        
+        creditor.amount -= settleAmount;
+        debtor.amount -= settleAmount;
+        
+        if (creditor.amount < 0.01) i++;
+        if (debtor.amount < 0.01) j++;
+      }
+      
+      return settlements;
+    }
+    
+    function renderSettlements(settlements) {
+      settlementSection.innerHTML = '';
+      
+      if (settlements.length === 0) {
+        if (state.expenses.length > 0) {
+          settlementSection.innerHTML = `
+            <div class="empty-state">
+              <i class="fas fa-check-circle"></i>
+              <p>All expenses are balanced!</p>
+            </div>
+          `;
+        }
+        return;
+      }
+      
+      settlements.forEach(settlement => {
+        const settlementItem = document.createElement('div');
+        settlementItem.className = 'settlement-item';
+        settlementItem.innerHTML = `
+          <div class="settlement-text">
+            <strong>${settlement.from}</strong> pays <strong>${settlement.to}</strong>
+          </div>
+          <div class="settlement-amount">₹${settlement.amount.toFixed(2)}</div>
+        `;
+        settlementSection.appendChild(settlementItem);
+      });
+    }
+    
+    function saveExpenses() {
+      if (!state.currentGroup) return;
+      
+      // Save expenses to localStorage
+      const groupExpenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+      groupExpenses[state.currentGroup.id] = state.expenses;
+      localStorage.setItem('splitifyExpenses', JSON.stringify(groupExpenses));
+    }
+    
+    function loadExpenses() {
+      if (!state.currentGroup) return;
+      
+      // Load expenses from localStorage
+      const groupExpenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+      state.expenses = groupExpenses[state.currentGroup.id] || [];
+      
+      // Render existing expenses
+      renderExpenses();
+    }
+    
+    function showToast(message, type = 'success') {
+      toast.textContent = message;
+      toast.className = 'toast';
+      
+      if (type === 'error') {
+        toast.style.backgroundColor = 'var(--warning)';
+      } else {
+        toast.style.backgroundColor = 'var(--accent)';
+      }
+      
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+    
+    function exportExpenses() {
+      if (state.expenses.length === 0) {
+        showToast('No expenses to export', 'error');
+        return;
+      }
+      
+      // Create CSV content
+      let csvContent = "Description,Amount,Paid By,Date\n";
+      
+      state.expenses.forEach(expense => {
+        csvContent += `"${expense.description}",${expense.amount},"${expense.payer}","${new Date(expense.date).toLocaleDateString()}"\n`;
+      });
+      
+      // Calculate summary
+      const totalExpensesAmount = state.expenses.reduce((sum, expense) => sum + expense.amount, 0);
+      const sharePerPerson = totalExpensesAmount / state.currentGroup.members.length;
+      
+      csvContent += `\n\nSummary\n`;
+      csvContent += `Total Expenses,${totalExpensesAmount.toFixed(2)}\n`;
+      csvContent += `Per Person Share,${sharePerPerson.toFixed(2)}\n\n`;
+      
+      // Add member balances
+      csvContent += `Member Balances\n`;
+      const memberSpending = {};
+      state.currentGroup.members.forEach(member => {
+        memberSpending[member] = 0;
+      });
+      
+      state.expenses.forEach(expense => {
+        if (memberSpending.hasOwnProperty(expense.payer)) {
+          memberSpending[expense.payer] += expense.amount;
+        }
+      });
+      
+      state.currentGroup.members.forEach(member => {
+        const balance = memberSpending[member] - sharePerPerson;
+        csvContent += `"${member}",${memberSpending[member].toFixed(2)},${balance.toFixed(2)}\n`;
+      });
+      
+      // Create download link
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `${state.currentGroup.name.replace(/\s+/g, '_')}_expenses.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      showToast('Expenses exported');
+    }
+    
+    function clearAllExpenses() {
+      if (confirm('Are you sure you want to clear all expenses?')) {
+        state.expenses = [];
+        renderExpenses();
+        calculateSummary();
+        saveExpenses();
+        showToast('All expenses cleared');
+      }
+    }
+    // Smooth navigation with fade out
+function navigateTo(url) {
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.3s ease';
+  
+  setTimeout(() => {
+    window.location.href = url;
+  }, 300);
+}
+
+// Handle internal links with smooth transition
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && !href.startsWith('http') && !href.startsWith('#') && 
+        !href.startsWith('mailto:') && !href.startsWith('tel:')) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        navigateTo(href);
+      });
+    }
+  });
+});
+  </script>
+</body>
+</html>

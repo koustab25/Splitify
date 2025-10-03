@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Splitify - Smart Expense Splitting</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ffffff;
+      --secondary: #f8f9fa;
+      --text: #1a1a1a;
+      --text-light: #6c757d;
+      --accent: #4361ee;
+      --accent-light: #4895ef;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --border: #e9ecef;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+body {
+  animation: fadeIn 0.6s ease-in-out;
+}
+    [data-theme="dark"] {
+      --primary: #121212;
+      --secondary: #1e1e1e;
+      --text: #ffffff;
+      --text-light: #a0a0a0;
+      --accent: #4895ef;
+      --accent-light: #4cc9f0;
+      --border: #2d2d2d;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    
+    body {
+      background-color: var(--primary);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+    
+    .container {
+      max-width: 100%;
+      padding: 0 20px;
+    }
+    
+    header {
+      padding: 30px 0 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    
+    .tagline {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-bottom: 10px;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      top: 30px;
+      right: 20px;
+      background: var(--secondary);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    
+    .action-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 30px 0;
+    }
+    
+    .card {
+      background-color: var(--secondary);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    
+    .card:active {
+      transform: scale(0.98);
+    }
+    
+    .card i {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    
+    .card h4 {
+      margin: 8px 0;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+    
+    .card p {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    
+    .stats-section {
+      display: flex;
+      justify-content: space-between;
+      margin: 30px 0;
+      gap: 12px;
+    }
+    
+    .stat-card {
+      background-color: var(--secondary);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      flex: 1;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      color: var(--text-light);
+      font-size: 0.8rem;
+    }
+    
+    .saved-groups {
+      margin: 30px 0;
+    }
+    
+    .saved-groups h2 {
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    
+    .groups-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .group-item {
+      background-color: var(--secondary);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    
+    .group-item:active {
+      transform: scale(0.98);
+    }
+    
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    
+    .group-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    
+    .delete-group {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+    }
+    
+    .delete-group:active {
+      background: rgba(247, 37, 133, 0.1);
+      color: var(--warning);
+    }
+    
+    .group-info h3 {
+      margin-bottom: 4px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    
+    .group-info p {
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+    
+    .group-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+    
+    .empty-state h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--primary);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      z-index: 100;
+    }
+    
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--text-light);
+      font-size: 0.75rem;
+    }
+    
+    .nav-item.active {
+      color: var(--accent);
+    }
+    
+    .nav-item i {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    
+    @media (min-width: 768px) {
+      .container {
+        max-width: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+      <h1 class="logo">Splitify</h1>
+      <p class="tagline">Split expenses with friends</p>
+    </header>
+    
+    <div class="action-section">
+      <div class="card" onclick="location.href='createGroup.html'">
+        <i class="fa-solid fa-plus"></i>
+        <h4>Create New Group</h4>
+        <p>Start a new expense sharing group</p>
+      </div>
+      
+      <div class="card" onclick="showSavedGroups()">
+        <i class="fa-solid fa-users"></i>
+        <h4>Saved Groups</h4>
+        <p>Access your previous groups</p>
+      </div>
+    </div>
+    
+    <div class="stats-section" id="statsSection">
+      <div class="stat-card">
+        <div class="stat-number" id="totalGroups">0</div>
+        <div class="stat-label">Groups</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="totalExpenses">0</div>
+        <div class="stat-label">Expenses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="totalMembers">0</div>
+        <div class="stat-label">Members</div>
+      </div>
+    </div>
+    
+    <div class="saved-groups" id="savedGroupsSection" style="display: none;">
+      <h2>Your Groups</h2>
+      <div class="groups-list" id="savedGroupsList">
+        <!-- Saved groups will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="home.html" class="nav-item active">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="report.html" class="nav-item">
+      <i class="fas fa-chart-pie"></i>
+      <span>Reports</span>
+    </a>
+    <a href="setting.html" class="nav-item">
+      <i class="fas fa-cog"></i>
+      <span>Settings</span>
+    </a>
+  </div>
+
+  <script>
+    // Apply theme immediately when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentTheme = localStorage.getItem('splitify-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateThemeIcon(currentTheme);
+      
+      // Initialize stats
+      updateStats();
+    });
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('splitify-theme', newTheme);
+      updateThemeIcon(newTheme);
+    });
+    
+    function updateThemeIcon(theme) {
+      themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    
+    // Group management functions
+    function showSavedGroups() {
+      const savedGroups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+      const savedGroupsList = document.getElementById('savedGroupsList');
+      const savedGroupsSection = document.getElementById('savedGroupsSection');
+      
+      savedGroupsList.innerHTML = '';
+      
+      if (savedGroups.length === 0) {
+        savedGroupsList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <h3>No Groups Yet</h3>
+            <p>Create your first group to start splitting expenses</p>
+          </div>
+        `;
+      } else {
+        savedGroups.forEach(group => {
+          const groupExpenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+          const expenses = groupExpenses[group.id] || [];
+          const totalExpenses = expenses.reduce((sum, expense) => sum + expense.amount, 0);
+          
+          const groupItem = document.createElement('div');
+          groupItem.className = 'group-item';
+          groupItem.innerHTML = `
+            <div class="group-header">
+              <div class="group-icon">
+                <i class="fas fa-users"></i>
+              </div>
+              <button class="delete-group" onclick="event.stopPropagation(); deleteGroup('${group.id}')">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+            <div class="group-info">
+              <h3>${group.name}</h3>
+              <p>${group.members.length} members</p>
+            </div>
+            <div class="group-meta">
+              <span>${expenses.length} expenses</span>
+              <span>₹${totalExpenses.toFixed(2)}</span>
+            </div>
+          `;
+          
+          groupItem.onclick = () => {
+            window.location.href = `calculate.html?id=${group.id}`;
+          };
+          
+          savedGroupsList.appendChild(groupItem);
+        });
+      }
+      
+      savedGroupsSection.style.display = 'block';
+      savedGroupsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function deleteGroup(groupId) {
+      if (confirm('Are you sure you want to delete this group?')) {
+        const savedGroups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+        const updatedGroups = savedGroups.filter(group => group.id !== groupId);
+        localStorage.setItem('splitifyGroups', JSON.stringify(updatedGroups));
+        
+        const groupExpenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+        delete groupExpenses[groupId];
+        localStorage.setItem('splitifyExpenses', JSON.stringify(groupExpenses));
+        
+        showSavedGroups();
+        updateStats();
+      }
+    }
+    
+    function updateStats() {
+      const savedGroups = JSON.parse(localStorage.getItem('splitifyGroups')) || [];
+      const groupExpenses = JSON.parse(localStorage.getItem('splitifyExpenses')) || {};
+      
+      let totalExpensesCount = 0;
+      let totalMembersCount = 0;
+      
+      savedGroups.forEach(group => {
+        totalMembersCount += group.members.length;
+        const expenses = groupExpenses[group.id] || [];
+        totalExpensesCount += expenses.length;
+      });
+      
+      document.getElementById('totalGroups').textContent = savedGroups.length;
+      document.getElementById('totalExpenses').textContent = totalExpensesCount;
+      document.getElementById('totalMembers').textContent = totalMembersCount;
+    }
+    // Smooth navigation with fade out
+function navigateTo(url) {
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.3s ease';
+  
+  setTimeout(() => {
+    window.location.href = url;
+  }, 300);
+}
+
+// Handle internal links with smooth transition
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href && !href.startsWith('http') && !href.startsWith('#') && 
+        !href.startsWith('mailto:') && !href.startsWith('tel:')) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        navigateTo(href);
+      });
+    }
+  });
+});
+  </script>
+</body>
+</html>
